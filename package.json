@@ -10,6 +10,7 @@
     "start:knuth-plass": "bun ./lab/knuth-plass/demo.html",
     "start:learning": "bun ./assets/learned-gallery.html",
     "start:reusable": "bun ./lab/reusable-layout/demo.html",
+    "start:field-morph": "bun ./lab/field-morph/demo.html",
     "start:template": "bun ./template/index.html",
     "site:build": "bun scripts/build-demo-site.ts",
     "site:check": "bun scripts/check-demo-site.ts",

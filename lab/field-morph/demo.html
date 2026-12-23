@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field morph</title>
+  <link rel="stylesheet" href="./demo.css">
+  <script type="module" src="./demo.ts"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Field morph</h1>
+      <p>Two layouts, one spring on morph progress. Each pixel's signed-distance scene blends as <code>t</code> moves. Exact arithmetic, no trained weights.</p>
+    </header>
+    <section class="stage">
+      <canvas id="canvas" width="280" height="180" aria-label="Morphing shapes"></canvas>
+      <div class="readout">
+        <span id="progress">t = 0</span>
+        <span id="stats"></span>
+      </div>
+    </section>
+    <section class="controls">
+      <button id="morph" type="button">Morph</button>
+      <fieldset>
+        <legend>Formula</legend>
+        <label><input type="radio" name="mode" value="field-blend" checked> field blend <small>lerp each shape's distance</small></label>
+        <label><input type="radio" name="mode" value="param-lerp"> param lerp <small>lerp geometry, then one SDF</small></label>
+      </fieldset>
+    </section>
+  </main>
+</body>
+</html>
