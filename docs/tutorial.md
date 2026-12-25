@@ -232,7 +232,7 @@ To start another app, copy template/ to a new folder next to it at the repo root
 
 - tsconfig.json's `include` list, e.g. `"counter/*.ts"`, so tsc type-checks the folder. Without this entry nothing reports a plain number where a wire is expected, e.g. `emitCompare(circuit, cells.down.x, '>=', 3)` runs and compares with the cell at position 3.
 - scripts/check.ts's oxlint command, e.g. `'counter'` next to `'template'`.
-- package.json's `test` script, e.g. `bun test --timeout 30000 ./tests ./template ./counter ./lab`. A script that serves the page goes next to `start:template`, e.g. `"start:counter": "bun ./counter/index.html"`.
+- package.json's `test` script, e.g. `bun test --parallel --timeout 30000 ./tests ./template ./counter ./lab`. A script that serves the page goes next to `start:template`, e.g. `"start:counter": "bun ./counter/index.html"`.
 
 After the tsconfig.json entry, `bunx tsc -p .` type-checks the new folder with the root project in under a second. `bun run check` also type-checks every lab folder and lints, in about 3 s. `bun run knip`, which reports unused exports, only looks at src/, scripts/ and template/, and a new folder doesn't need it. To have it cover the folder, add `counter/main.ts` and `counter/toggle-reference.ts` to knip.config.ts's `entry` list, the second because only the test imports it, and `counter/*.ts` to `project`.
 

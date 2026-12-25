@@ -347,7 +347,7 @@ describe('the page\'s worker', () => {
   const texts = Array.from({length: documentCount}, (_, index) => documentText(index))
 
   // The worker with the page's first message sent, its answers so far, and a wait for an answer.
-  function startWorker() {
+  function startWorker(documentCount: number) {
     const worker = new Worker(new URL('../../src/json-search/demo-worker.ts', import.meta.url).href)
     const answers: WorkerAnswer[] = []
     let arrived = () => {}
@@ -368,7 +368,7 @@ describe('the page\'s worker', () => {
   const searchedOf = (answers: readonly WorkerAnswer[], id: number) => answers.filter((answer): answer is Extract<WorkerAnswer, {kind: 'searched'}> => answer.kind === 'searched' && answer.id === id)
 
   test('a search on the CPU answers in pieces, in the documents\' order, which add up to the CPU searcher\'s counts', async () => {
-    const {worker, answers, post, until} = startWorker()
+    const {worker, answers, post, until} = startWorker(documentCount)
     const pattern = '(the|an?) [a-z]+'
     post({kind: 'search', search: {id: 1, pattern, scope: 'strings'}})
     const reached = (id: number) => searchedOf(answers, id).reduce((total, piece) => total + piece.matchCounts.length, 0)
@@ -386,25 +386,41 @@ describe('the page\'s worker', () => {
     expect(expected.matches).toBeGreaterThan(100)
     expect(counts).toEqual([...expected.matchCounts])
 
-    // A second search replaces one in progress: the first one's pieces stop, and the second one answers for every document.
-    post({kind: 'search', search: {id: 2, pattern: 'error', scope: 'everything'}})
-    post({kind: 'search', search: {id: 3, pattern: '[a-z]+Id', scope: 'keys'}})
-    await until(() => reached(3) === documentCount)
-    expect(reached(2)).toBeLessThan(documentCount)
+    // A second search answers for every document too.
+    post({kind: 'search', search: {id: 2, pattern: '[a-z]+Id', scope: 'keys'}})
+    await until(() => reached(2) === documentCount)
     const second = await createCpuSearcher(texts).search({pattern: '[a-z]+Id', scope: 'keys'})
     if (second?.status !== 'searched') throw new Error('the searcher didn\'t search')
-    expect(searchedOf(answers, 3).flatMap(piece => [...piece.matchCounts])).toEqual([...second.matchCounts])
-    // And a search that is stopped answers no more.
-    post({kind: 'search', search: {id: 4, pattern: 'error', scope: 'everything'}})
+    expect(searchedOf(answers, 2).flatMap(piece => [...piece.matchCounts])).toEqual([...second.matchCounts])
+    worker.terminate()
+  }, 30_000)
+
+  test('a search in progress stops when another replaces it, or when the page stops it', async () => {
+    // Enough documents that a search can't finish in the time between two messages, even on a busy machine.
+    const manyDocuments = 6000
+    const {worker, answers, post, until} = startWorker(manyDocuments)
+    const reached = (id: number) => searchedOf(answers, id).reduce((total, piece) => total + piece.matchCounts.length, 0)
+    const regExpAnswered = (key: string) => () => answers.some(answer => answer.kind === 'regExp' && answer.key === key)
+    post({kind: 'search', search: {id: 1, pattern: 'error', scope: 'everything'}})
+    post({kind: 'search', search: {id: 2, pattern: '[a-z]+Id', scope: 'keys'}})
+    await until(() => reached(2) > 0)
+    expect(reached(1)).toBeLessThan(manyDocuments)
+
+    post({kind: 'search', search: {id: 3, pattern: 'error', scope: 'everything'}})
     post({kind: 'search', search: null})
     post({kind: 'regExp', key: 'after the stop', pattern: 'error', scope: 'everything'})
-    await until(() => answers.some(answer => answer.kind === 'regExp' && answer.key === 'after the stop'))
-    expect(reached(4)).toBe(0)
+    await until(regExpAnswered('after the stop'))
+    const [replaced, stopped] = [reached(1), reached(3)]
+    expect(stopped).toBeLessThan(manyDocuments)
+    // Neither search answers again.
+    post({kind: 'regExp', key: 'later', pattern: 'error', scope: 'everything'})
+    await until(regExpAnswered('later'))
+    expect([reached(1), reached(3)]).toEqual([replaced, stopped])
     worker.terminate()
   }, 30_000)
 
   test('answers with one document\'s display kinds and marks, and with RegExp\'s time for a search', async () => {
-    const {worker, answers, post, until} = startWorker()
+    const {worker, answers, post, until} = startWorker(documentCount)
     const searcher = createCpuSearcher(texts)
     const index = 41
     const window = {firstDocument: index, documentCount: 1}
