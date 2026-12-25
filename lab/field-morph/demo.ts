@@ -10,8 +10,6 @@ const image = ctx.createImageData(canvas.width, canvas.height)
 
 let mode: MorphMode = 'field-blend'
 let machine = createMorphMachine(mode, canvas.width, canvas.height)
-let frame = 0
-let raf = 0
 
 function paint(outputs: Float32Array) {
   const pixels = image.data
@@ -32,20 +30,15 @@ function render(time: number) {
   paint(result.outputs)
   progressEl.textContent = `t = ${result.progress.toFixed(3)}`
   statsEl.textContent = `${machine.liveOperations()} live ops · ${machine.layers()} layers · ${mode}`
-  raf = requestAnimationFrame(render)
-  frame++
-  void frame
+  requestAnimationFrame(render)
 }
 
 function rebuild(next: MorphMode) {
   mode = next
   const target = machine.target
-  const progress = machine.progress
   machine = createMorphMachine(mode, canvas.width, canvas.height)
   machine.morphTo(target)
-  // Seed shared progress so the first frame is not a flash to 0.
   machine.step(performance.now())
-  void progress
 }
 
 morphButton.addEventListener('click', () => machine.toggle())
@@ -56,5 +49,4 @@ for (const input of document.querySelectorAll<HTMLInputElement>('input[name="mod
 }
 
 statsEl.textContent = `${machine.liveOperations()} live ops · ${machine.layers()} layers · ${mode}`
-raf = requestAnimationFrame(render)
-void raf
+requestAnimationFrame(render)
