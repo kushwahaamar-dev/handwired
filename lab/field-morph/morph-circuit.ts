@@ -69,19 +69,18 @@ function compositeShapes(
   return outputs
 }
 
-function prepareCircuit(shapeCount: number) {
+function prepareCircuit() {
   const circuit = new Circuit(morphSourceField.progress + 1)
   circuit.assumeRange(morphSourceField.pixelX, 0, 8192)
   circuit.assumeRange(morphSourceField.pixelY, 0, 8192)
   circuit.assumeRange(morphSourceField.unit, 1, 1)
   circuit.assumeRange(morphSourceField.progress, 0, 1)
-  void shapeCount
   return circuit
 }
 
 export function createFieldBlendCircuit(layoutA: readonly Shape[], layoutB: readonly Shape[], directions = 8) {
   if (layoutA.length !== layoutB.length) throw new Error('layouts need the same shape count')
-  const circuit = prepareCircuit(layoutA.length)
+  const circuit = prepareCircuit()
   const unit = morphSourceField.unit
   const t = morphSourceField.progress
   const oneMinusT = circuit.roundAffine([[t, -1]], 1)
@@ -114,7 +113,7 @@ export function createFieldBlendCircuit(layoutA: readonly Shape[], layoutB: read
 
 export function createParamLerpCircuit(layoutA: readonly Shape[], layoutB: readonly Shape[], directions = 8) {
   if (layoutA.length !== layoutB.length) throw new Error('layouts need the same shape count')
-  const circuit = prepareCircuit(layoutA.length)
+  const circuit = prepareCircuit()
   const unit = morphSourceField.unit
   const t = morphSourceField.progress
   const oneMinusT = circuit.roundAffine([[t, -1]], 1)

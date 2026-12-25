@@ -60,6 +60,7 @@ export function createMorphMachine(
   mode: MorphMode = 'field-blend',
   width = stage.width,
   height = stage.height,
+  resume: {target: 0 | 1, progress: number} = {target: 0, progress: 0},
 ) {
   const progressBuilt = buildMorphProgress()
   const {cells} = progressBuilt
@@ -69,6 +70,9 @@ export function createMorphMachine(
     (_, steps) => springMatrixPower(springStepMatrix(springConstants), steps),
   )
   const progressSource = new Float32Array(progressBuilt.initialSource)
+  progressSource[cells.destination] = resume.target
+  progressSource[cells.destinationDuringSteps] = resume.target
+  progressSource[cells.progress.displacement] = resume.progress - resume.target
 
   const scene = createMorphCircuit(mode, layoutA, layoutB, 8)
   const program = scene.circuit.compileTensorProgram([...scene.outputs])
@@ -79,8 +83,8 @@ export function createMorphMachine(
   const shared = morphSharedSource(0)
 
   let clock = stoppedSpringClock
-  let target: 0 | 1 = 0
-  let progress = 0
+  let target = resume.target
+  let progress = resume.progress
 
   const machine = {
     mode,
