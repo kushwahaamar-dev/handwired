@@ -95,3 +95,10 @@ test('spring reaches the morph destination', () => {
   }
   expect(progress).toBeGreaterThan(0.98)
 })
+
+test('a machine resumed at a settled morph stays there', () => {
+  const machine = createMorphMachine('field-blend', 40, 30, {target: 1, progress: 1})
+  for (let frame = 0; frame < 10; frame++) {
+    expect(machine.step(frame * (1000 / 60)).progress).toBeCloseTo(1, 3)
+  }
+})

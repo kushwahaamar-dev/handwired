@@ -35,9 +35,8 @@ function render(time: number) {
 
 function rebuild(next: MorphMode) {
   mode = next
-  const target = machine.target
-  machine = createMorphMachine(mode, canvas.width, canvas.height)
-  machine.morphTo(target)
+  const {target, progress} = machine
+  machine = createMorphMachine(mode, canvas.width, canvas.height, {target, progress})
   machine.step(performance.now())
 }
 
